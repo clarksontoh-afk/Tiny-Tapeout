@@ -1,42 +1,27 @@
-![](../../workflows/gds/badge.svg) ![](../../workflows/docs/badge.svg) ![](../../workflows/test/badge.svg) ![](../../workflows/fpga/badge.svg)
+# TIMEPIVOT WATCHLAB
 
-# Tiny Tapeout Verilog Project Template
+A Tiny Tapeout digital ASIC project for measuring mechanical watch escapement timing.
 
-- [Read the documentation for project](docs/info.md)
+## Features
 
-## What is Tiny Tapeout?
+- Asynchronous watch-pulse synchronisation and edge detection
+- Interval measurement using the ASIC system clock
+- Selectable nominal rates: 18,000 to 36,000 BPH
+- Alternating interval difference as a beat-error indicator
+- Interval average, minimum and maximum tracking
+- Missing impulse and abnormal interval flags
+- UART measurement packet output
 
-Tiny Tapeout is an educational project that aims to make it easier and cheaper than ever to get your digital and analog designs manufactured on a real chip.
+## Hardware
 
-To learn more and get started, visit https://tinytapeout.com.
+The ASIC accepts a digital pulse from an external microphone, amplifier and comparator front end. Do not connect a raw microphone directly to the digital GPIO.
 
-## Set up your Verilog project
+The external host (for example, an STM32 or Raspberry Pi Pico) can convert cycle counts into milliseconds and seconds/day, log measurements and provide a user interface.
 
-1. Add your Verilog files to the `src` folder.
-2. Edit the [info.yaml](info.yaml) and update information about your project, paying special attention to the `source_files` and `top_module` properties. If you are upgrading an existing Tiny Tapeout project, check out our [online info.yaml migration tool](https://tinytapeout.github.io/tt-yaml-upgrade-tool/).
-3. Edit [docs/info.md](docs/info.md) and add a description of your project.
-4. Adapt the testbench to your design. See [test/README.md](test/README.md) for more information.
+## Build and test
 
-The GitHub action will automatically build the ASIC files using [LibreLane](https://www.zerotoasiccourse.com/terminology/librelane/).
+Use the Tiny Tapeout GF180MCU project environment associated with this repository. Run Cocotb tests from `test/`, then inspect the GitHub Actions results for lint, synthesis, timing, GDS and precheck status.
 
-## Enable GitHub actions to build the results page
+Do not submit for fabrication until the exact shuttle clock, PDK, tile allocation and pinout have been confirmed with the workshop organisers.
 
-- [Enabling GitHub Pages](https://tinytapeout.com/faq/#my-github-action-is-failing-on-the-pages-part)
-
-## Resources
-
-- [FAQ](https://tinytapeout.com/faq/)
-- [Digital design lessons](https://tinytapeout.com/digital_design/)
-- [Learn how semiconductors work](https://tinytapeout.com/siliwiz/)
-- [Join the community](https://tinytapeout.com/discord)
-- [Build your design locally](https://www.tinytapeout.com/guides/local-hardening/)
-
-## What next?
-
-- [Submit your design to the next shuttle](https://app.tinytapeout.com/).
-- Edit [this README](README.md) and explain your design, how it works, and how to test it.
-- Share your project on your social network of choice:
-  - LinkedIn [#tinytapeout](https://www.linkedin.com/search/results/content/?keywords=%23tinytapeout) [@TinyTapeout](https://www.linkedin.com/company/100708654/)
-  - Mastodon [#tinytapeout](https://chaos.social/tags/tinytapeout) [@matthewvenn](https://chaos.social/@matthewvenn)
-  - X (formerly Twitter) [#tinytapeout](https://twitter.com/hashtag/tinytapeout) [@tinytapeout](https://twitter.com/tinytapeout)
-  - Bluesky [@tinytapeout.com](https://bsky.app/profile/tinytapeout.com)
+See [docs/info.md](docs/info.md) for the pinout and UART packet definition.
