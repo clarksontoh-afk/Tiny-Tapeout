@@ -1,53 +1,51 @@
 import cocotb
 from cocotb.clock import Clock
-from cocotb.triggers import Timer, RisingEdge
+from cocotb.triggers import ClockCycles
 
 CLOCK_PERIOD_NS = 39.721
-# Simulation uses accelerated pulse spacing; functional modules are tested
-# with short intervals rather than waiting millions of 25.175 MHz cycles.
 
 async def reset_dut(dut):
     dut.ena.value = 1
     dut.ui_in.value = 0
     dut.uio_in.value = 0
     dut.rst_n.value = 0
-    await Timer(200, unit="ns")
+    await ClockCycles(dut.clk, 5)
     dut.rst_n.value = 1
-    await Timer(100, unit="ns")
+    await ClockCycles(dut.clk, 5)
 
 @cocotb.test()
-async def test_reset_and_idle_outputs(dut):
+async def test_reset_and_uart_idle(dut):
     cocotb.start_soon(Clock(dut.clk, CLOCK_PERIOD_NS, unit="ns").start())
     await reset_dut(dut)
     assert int(dut.uio_oe.value) == 0
     assert int(dut.uio_out.value) == 0
-    assert int(dut.uo_out.value) & 0x01 == 0x01  # UART idles high
+    assert (int(dut.uo_out.value) & 0x01) == 1
 
 @cocotb.test()
-async def test_watch_input_produces_valid_measurement(dut):
+async def test_invalid_bph_selection(dut):
     cocotb.start_soon(Clock(dut.clk, CLOCK_PERIOD_NS, unit="ns").start())
     await reset_dut(dut)
-
-    # Enable measurement, select 28,800 BPH (selection 4).
-    dut.ui_in.value = 0b00100010
-    await Timer(200, unit="ns")
-
-    # The actual interval engine is clock-based. This test checks pulse
-    # capture and valid status with a practical simulation interval.
-    for _ in range(2):
-        dut.ui_in.value = 0b00100011
-        await Timer(120, unit="ns")
-        dut.ui_in.value = 0b00100010
-        await Timer(120, unit="ns")
-
-    await Timer(200, unit="ns")
-    assert (int(dut.uo_out.value) & 0x02) != 0
-
-@cocotb.test()
-async def test_invalid_bph_selection_flag(dut):
-    cocotb.start_soon(Clock(dut.clk, CLOCK_PERIOD_NS, unit="ns").start())
-    await reset_dut(dut)
-    # 3'b110 and 3'b111 are reserved; UI[5:3] = 110.
+    # UI[5:3] = 110 is reserved and must assert CONFIG_ERROR (uo_out[7]).
     dut.ui_in.value = 0b00110000
-    await Timer(100, unit="ns")
+    await ClockCycles(dut.clk, 3)
     assert (int(dut.uo_out.value) & 0x80) != 0
+
+@cocotb.test()
+async def test_pulse_capture_and_measurement_valid(dut):
+    cocotb.start_soon(Clock(dut.clk, CLOCK_PERIOD_NS, unit="ns").start())
+    await reset_dut(dut)
+    # Enable measurement, choose 28,800 BPH (UI[5:3] = 100).
+    dut.ui_in.value = 0b00100010
+    await ClockCycles(dut.clk, 5)
+
+    # Two clean rising edges, separated by 40 clock cycles.
+    dut.ui_in.value = 0b00100011
+    await ClockCycles(dut.clk, 5)
+    dut.ui_in.value = 0b00100010
+    await ClockCycles(dut.clk, 35)
+    dut.ui_in.value = 0b00100011
+    await ClockCycles(dut.clk, 5)
+    dut.ui_in.value = 0b00100010
+    await ClockCycles(dut.clk, 5)
+
+    assert (int(dut.uo_out.value) & 0x02) != 0

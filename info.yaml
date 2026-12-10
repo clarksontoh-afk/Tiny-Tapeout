@@ -3,7 +3,7 @@ project:
   title: "TIMEPIVOT WATCHLAB"
   author: "CLARKSON"
   discord: "clarkson_47454"
-  description: "Digital mechanical watch timing and beat diagnostic engine"
+  description: "Digital mechanical watch timing diagnostic engine"
   language: "Verilog"
   clock_hz: 25175000
   tiles: "1x1"
@@ -31,11 +31,11 @@ pinout:
   uo[0]: "UART_TX"
   uo[1]: "VALID"
   uo[2]: "DROPOUT"
-  uo[3]: "BEAT_ERR_VALID"
+  uo[3]: "BEAT_ERR"
   uo[4]: "ABNORMAL"
   uo[5]: "READY"
-  uo[6]: "COMPLETE"
-  uo[7]: "CONFIG_ERROR"
+  uo[6]: "STATS_VALID"
+  uo[7]: "CONFIG_ERR"
 
   uio[0]: ""
   uio[1]: ""

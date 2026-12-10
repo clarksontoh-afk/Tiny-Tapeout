@@ -1,21 +1,25 @@
 # TIMEPIVOT WATCHLAB
 
-A Tiny Tapeout digital ASIC project for measuring mechanical watch escapement timing.
+A 1x1 Tiny Tapeout digital ASIC prototype for mechanical watch escapement timing diagnostics.
 
-## Features
+## Functions
 
-- Asynchronous watch-pulse synchronisation and edge detection
-- Interval measurement using the ASIC system clock
-- Selectable nominal rates: 18,000 to 36,000 BPH
-- Alternating interval difference as a beat-error indicator
-- Interval average, minimum and maximum tracking
+- Synchronised digital impulse input
+- Interval timestamping
+- Selectable nominal beat rates: 18,000–36,000 BPH
+- Difference between consecutive intervals (beat-error indicator)
+- 16-interval average, minimum and maximum
 - Missing impulse and abnormal interval flags
-- UART measurement packet output
+- UART output of latest interval and beat-error data
 
-## Hardware
+## External hardware
 
-The ASIC accepts a digital pulse from an external microphone, amplifier and comparator front end. Do not connect a raw microphone directly to the digital GPIO.
+The ASIC expects a logic-level pulse from an external microphone, amplifier, filter and comparator. Do not connect a raw microphone directly to the digital input.
 
-The external host (for example, an STM32 or Raspberry Pi Pico) can convert cycle counts into milliseconds and seconds/day, log measurements and provide a user interface.
+An external microcontroller can convert measured clock counts to milliseconds and seconds/day, store position measurements and provide a user interface.
 
-Use the Tiny Tapeout GF180MCU project environment associated with this repository. Run Cocotb tests from `test/`, then inspect the GitHub Actions results for lint, synthesis, timing, GDS and precheck status.
+## Build
+
+This repository currently uses the GF180MCU Tiny Tapeout GDS workflow. Run the repository's GitHub Actions and inspect the GDS cell usage, area, timing and all precheck results. Passing documentation generation alone does not mean the chip is ready for fabrication.
+
+See `docs/info.md` for GPIO assignments and the UART packet.
